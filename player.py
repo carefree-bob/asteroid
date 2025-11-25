@@ -1,8 +1,8 @@
 import pygame
 
-
+from shot import Shot
 from circleshape import CircleShape
-from constants import LINE_WIDTH, PLAYER_RADIUS, PLAYER_TURN_SPEED, PLAYER_SPEED
+from constants import LINE_WIDTH, PLAYER_RADIUS, PLAYER_TURN_SPEED, PLAYER_SPEED, PLAYER_SHOOT_SPEED, SHOT_RADIUS, PLAYER_SHOOT_COOLDOWN
 
 
 
@@ -10,6 +10,9 @@ class Player(CircleShape):
     def __init__(self, x, y):
         super().__init__(x,y, PLAYER_RADIUS)
         self.rotation = 0
+        self.x = x
+        self.y = y
+        self.timer = 0
 
     # in the Player class
     def triangle(self):
@@ -40,10 +43,25 @@ class Player(CircleShape):
 
         if keys[pygame.K_k]:
             self.move(dt)
+        
+        if keys[pygame.K_SPACE]:
+            if self.timer > 0:
+                self.timer-= dt
+            else:
+                self.shoot()
+                self.timer = PLAYER_SHOOT_COOLDOWN
+
+
+
+    def shoot(self):
+        s = Shot(self.position.x, self.position.y, radius=SHOT_RADIUS)
+        s.velocity = pygame.Vector2(0, 1).rotate(self.rotation)
+        s.velocity = s.velocity * PLAYER_SHOOT_SPEED
+
+
 
     def move(self, dt):
-        unit_vector = pygame.Vector2(0, 1)
-        rotated_vector = unit_vector.rotate(self.rotation)
+        rotated_vector = pygame.Vector2(0, 1).rotate(self.rotation)
         rotated_with_speed_vector = rotated_vector * PLAYER_SPEED * dt
         self.position += rotated_with_speed_vector
 
