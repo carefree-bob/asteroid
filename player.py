@@ -37,6 +37,7 @@ class Player(CircleShape):
 
         if keys[pygame.K_j]:
             self.move(-dt)
+
         if keys[pygame.K_k]:
             self.move(dt)
 
